@@ -9,7 +9,8 @@ void Queue::Enqueue(int sourceID){
     newNode->data = sourceID;
     newNode->next = nullptr;
     if (front==nullptr){
-        rear = nullptr;
+        front = newNode;
+        rear = newNode;
     }
     else{
         rear->next = newNode;

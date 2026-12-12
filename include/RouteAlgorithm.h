@@ -16,12 +16,13 @@ class RouteAlgorithm{
     public:
     RouteAlgorithm(Graph*g);
     void Dijkstra(int sourceID, int destinationID);
-    void BFS(int sourceID);
+    int BFS(int sourceID);
     void DFS(int sourceID);
     void DFSHelpher(int currentID , std::vector<bool>&vis);
     void AlternativeRoute(int sourceID , int DestinationID , int avoidSourceID , int avoidDestinationID);
     void RouteDistance(int SourceID , int DestinationID);
     double EstimationTime(int sourceID , int DestinationID);
     void RouteDetails(int sourceID , int destinationID);
+    bool CheckCOnnectivity(int SourceID);
 };
 #endif

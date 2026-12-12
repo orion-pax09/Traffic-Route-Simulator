@@ -216,25 +216,42 @@ void RouteAlgorithm::RouteDistance(int sourceID , int destinationID){
     std::cout << "Total Distance: "<<route.Distance<<" km"<<std::endl;
     return;
 }
-void RouteAlgorithm::BFS(int sourceID){
+bool RouteAlgorithm::CheckCOnnectivity(int sourceID){
+    int visitedcount = BFS(sourceID);
+    if (visitedcount==-1){
+        return false;
+    }
+    int totalLocations = 0;
+    for (Location* location = graph->head; location != nullptr; location = location->next) {
+        ++totalLocations;
+    }
+    if (visitedcount == totalLocations){
+        std::cout << "Network is connected"<<std::endl;
+        return true;
+    }
+    std::cout << "Network is not connected"<<std::endl;
+    return false;
+}
+int RouteAlgorithm::BFS(int sourceID){
+    int totalvisited = 0;
     if (sourceID<0 || sourceID>=100){
         std::cout << "Invalid Source ID. Enter the 0-99"<<std::endl;
-        return;
+        return -1;
     }
     Location*source = graph->FindLocation(sourceID);
     if (source == nullptr){
         std::cout << "Source Location not found"<<std::endl;
-        return;
+        return -1;
     }
     //create vector array 100 of false 
     std::vector<bool>vis(100 , false);
     Queue Q;
-
     vis[sourceID] = true;
     Q.Enqueue(sourceID);
     while (!Q.IsEmpty()){
         int currentID = Q.peek();
         Q.Dequeue();
+        totalvisited++;
         std::cout<< currentID<<" ";
         Location*current = graph->FindLocation(currentID);
         Road*temp = current->roadHead;
@@ -247,7 +264,8 @@ void RouteAlgorithm::BFS(int sourceID){
             temp = temp->next;
         }
     }
-    std::cout << std::endl;
+    std::cout << "Total Route visited from "<<sourceID<<": " <<totalvisited<<std::endl;
+    return totalvisited;
 }
 void RouteAlgorithm::DFS(int sourceID){
         if (sourceID < 0 || sourceID >= 100){
