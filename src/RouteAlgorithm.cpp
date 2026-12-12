@@ -8,6 +8,38 @@
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
     graph = g;
 }
+void RouteAlgorithm::RouteDetails(int sourceID , int destinationID){
+    RouteResult route = RunDijkstra(sourceID,destinationID,-1,-1,false,false);
+    if (route.Distance<0){
+        return;
+    }
+    std::cout << "================= Route Details ================="<<std::endl;
+    for (int i = 0 ; i < route.count - 1; i++){
+        int path = route.Path[i];
+        int dest = route.Path[i+1];
+        Location*source = graph->FindLocation(path);
+        if (source==nullptr){
+            std::cout << "Source Location not found"<<std::endl;
+            return;
+        }
+        Road*roadtemp = source->roadHead;
+        while (roadtemp!=nullptr&&roadtemp->getDestinsationId()!=dest){
+            roadtemp=roadtemp->next;
+        }
+        if (roadtemp==nullptr){
+            std::cout << "Road not found"<<std::endl;
+            return;
+        }
+            std::cout << "Road toward destination ID: "<<roadtemp->getDestinsationId()<<std::endl;
+            std::cout << "Road Speed Limit: "<<roadtemp->getSpeedLimit()<<std::endl;
+            std::cout << "Road status traffic: "<<roadtemp->getroadStatus()<<std::endl;
+            std::cout << "Distance: "<<roadtemp->getDIstance()<<std::endl;
+            std::cout<<(roadtemp->getbiDirectional()? "Two-way" : "One-way")<<std::endl;
+    }
+    std::cout << "Total Route distance: "<<route.Distance<<" km"<<std::endl;
+    std::cout << "====================================================="<<std::endl;
+
+}
 double RouteAlgorithm::EstimationTime(int sourceID , int destinationID){
     if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >= 100){
         std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
@@ -44,7 +76,7 @@ double RouteAlgorithm::EstimationTime(int sourceID , int destinationID){
         }
         Time += roadtemp->getDIstance() / roadtemp->getSpeedLimit();
     }
-    std::cout << "Estimated Travel Time in hours: ";
+    std::cout << "Estimated Travel Time in hours: " << Time << std::endl;
     return Time;
 }
 RouteResult RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,bool avoidRoad , bool avoidReverse) {
