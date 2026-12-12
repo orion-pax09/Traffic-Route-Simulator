@@ -8,21 +8,60 @@
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
     graph = g;
 }
-double RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,bool avoidRoad , bool avoidReverse) {
-        if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >=100){
+double RouteAlgorithm::EstimationTime(int sourceID , int destinationID){
+    if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >= 100){
         std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
         return -1;
+    }
+    RouteResult route = RunDijkstra(sourceID, destinationID, -1, -1, false, false);
+    if (route.Distance < 0) {
+        return -1;
+    }
+    double Time=0;
+    for (int i = 0 ; i < route.count-1 ; i++){
+        int path = route.Path[i];
+        int destination = route.Path[i+1];
+        Location*source = graph->FindLocation(path);
+        if (source==nullptr){
+            std::cout << "Source Location not found"<<std::endl;
+            return -1;
+        }
+        Road*roadtemp = source->roadHead;
+        if (roadtemp==nullptr){
+            std::cout << "Road not connected to source Location"<<std::endl;
+            return -1;
+        }
+        while (roadtemp!=nullptr&&roadtemp->getDestinsationId()!=destination){
+            roadtemp = roadtemp->next;
+        }
+        if (roadtemp==nullptr){
+            std::cout << "Destination location not found"<<std::endl;
+            return -1;
+        }
+        if (roadtemp->getSpeedLimit()<=0){
+            std::cout << "Invalid Speed Limit"<<std::endl;
+            return -1;
+        }
+        Time += roadtemp->getDIstance() / roadtemp->getSpeedLimit();
+    }
+    std::cout << "Estimated Travel Time in hours: ";
+    return Time;
+}
+RouteResult RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,bool avoidRoad , bool avoidReverse) {
+        if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >=100){
+        std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
+        return {-1, {}, 0};
     }
     Location*source = graph->FindLocation(sourceID);
     Location*destination = graph->FindLocation(destinationID);
 
     if (source== nullptr){
         std::cout << "Source Location not found"<<std::endl;
-        return -1;
+        return {-1, {}, 0};
     }
     if (destination==nullptr){
         std::cout << "Destination Location not found"<<std::endl;
-        return -1;
+        return {-1, {}, 0};
     }
     double dist[100];
     int prev[100];
@@ -100,7 +139,7 @@ double RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSo
     if (dist[destinationID] ==
         std::numeric_limits<double>::infinity()) {
         std::cout << "No route available." << std::endl;
-        return -1;
+        return {-1, {}, 0};
     }
     // Step 7: Display shortest distance
     std::cout << "Shortest distance: "
@@ -121,7 +160,13 @@ double RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int avoidSo
         }
     }
     std::cout << std::endl;
-    return dist[destinationID];
+    RouteResult result{};
+    result.Distance = dist[destinationID];
+    result.count = count;
+    for (int i = 0; i < count; ++i) {
+        result.Path[i] = path[count - i - 1];
+    }
+    return result;
 }
 void RouteAlgorithm::RouteDistance(int sourceID , int destinationID){
     if (sourceID<0||sourceID>=100){
@@ -132,11 +177,11 @@ void RouteAlgorithm::RouteDistance(int sourceID , int destinationID){
         std::cout << "Invalid destination Location ID"<<std::endl;
         return;
     }
-    double distance = RunDijkstra(sourceID,destinationID,-1,-1,false,false);
-    if (distance==-1){
+    RouteResult route = RunDijkstra(sourceID,destinationID,-1,-1,false,false);
+    if (route.Distance == -1){
         return;
     }
-    std::cout << "Total Distance: "<<distance<<" km"<<std::endl;
+    std::cout << "Total Distance: "<<route.Distance<<" km"<<std::endl;
     return;
 }
 void RouteAlgorithm::BFS(int sourceID){

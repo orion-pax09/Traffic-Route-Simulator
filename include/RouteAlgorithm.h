@@ -3,10 +3,15 @@
 #include <vector>
 #include "graph.h"
 #include "Minheap.h"
+struct RouteResult{
+    double Distance;
+    int Path[100];
+    int count;
+};
 class RouteAlgorithm{
     private:
     Graph*graph;
-    double RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,
+    RouteResult RunDijkstra(int sourceID, int destinationID , int avoidSourceID , int avoidDestinationID ,
     bool avoidRoad , bool avoidReverse);
     public:
     RouteAlgorithm(Graph*g);
@@ -16,5 +21,6 @@ class RouteAlgorithm{
     void DFSHelpher(int currentID , std::vector<bool>&vis);
     void AlternativeRoute(int sourceID , int DestinationID , int avoidSourceID , int avoidDestinationID);
     void RouteDistance(int SourceID , int DestinationID);
+    double EstimationTime(int sourceID , int DestinationID);
 };
 #endif
