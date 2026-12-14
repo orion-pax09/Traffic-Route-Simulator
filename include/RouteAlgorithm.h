@@ -20,7 +20,7 @@ class RouteAlgorithm{
     void DFS(int sourceID);
     void DFSHelpher(int currentID , std::vector<bool>&vis);
     void AlternativeRoute(int sourceID , int DestinationID , int avoidSourceID , int avoidDestinationID);
-    void RouteDistance(int SourceID , int DestinationID);
+    double RouteDistance(int SourceID , int DestinationID);
     double EstimationTime(int sourceID , int DestinationID);
     void RouteDetails(int sourceID , int destinationID);
     bool CheckCOnnectivity(int SourceID);

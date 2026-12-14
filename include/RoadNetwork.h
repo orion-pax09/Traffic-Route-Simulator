@@ -22,22 +22,17 @@ public:
     void AddLocation(int id, std::string name);
     void AddRoad(int sourceID, int destinationID,
                  double distance, int Limit, bool isBidirectional);
-
     void RemoveLocation(int sourceID);
     void RemoveRoad(int sourceID, int destinationID);
-
     void FindshortestRoute(int sourceID, int destinationID);
     void FindReachableLocations(int sourceID);
     void ExploreNetwork(int sourceID);
-
     void AlternativeRoute(int sourceID, int destinationID,
                           int avoidSourceID, int avoidDestinationID);
-
     double RouteDistance(int sourceID, int destinationID);
     double EstimationTime(int sourceID, int destinationID);
     void RouteDetails(int sourceID, int destinationID);
     bool CheckConnectivity(int sourceID);
-
     void UndoLastOperation();
     bool SearchLocation(int sourceID);
 
@@ -46,7 +41,7 @@ public:
 
     void OpenRoad(int sourceID, int destinationID);
     void CloseRoad(int sourceID, int destinationID);
-
+    void DisplayRoute(int sourceID , int destinationID);
     void DisplayGraph();
     void DisplayStatistics();
 };

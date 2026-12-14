@@ -77,20 +77,31 @@ int main() {
     do {
         cout << "\n========== TRAFFIC ROUTE SIMULATOR ==========\n";
 
+        cout << "\n--- ROAD NETWORK MANAGEMENT ---\n";
         cout << "1. Add Location\n";
         cout << "2. Remove Location\n";
         cout << "3. Add Road\n";
         cout << "4. Remove Road\n";
         cout << "5. Display Road Network\n";
-        cout << "6. Find Shortest Route (Dijkstra)\n";
-        cout << "7. Undo Last Operation\n";
-        cout << "8. Search Location (HashTable)\n";
-        cout << "9. Update Road Distance\n";
-        cout << "10. Update Speed Limit\n";
-        cout << "11. Close Road\n";
-        cout << "12. Open Road\n";
-        cout << "13. Display all Information\n";
-        cout << "0. Exit\n";
+        cout << "6. Undo Last Operation\n";
+        cout << "7. Search Location (HashTable)\n";
+        cout << "8. Update Road Distance\n";
+        cout << "9. Update Speed Limit\n";
+        cout << "10. Close Road\n";
+        cout << "11. Open Road\n";
+        cout << "12. Display Network Statistics\n";
+
+        cout << "\n--- ROUTE MANAGEMENT ---\n";
+        cout << "13. Find Shortest Route (Dijkstra)\n";
+        cout << "14. Find Reachable Locations (BFS)\n";
+        cout << "15. Explore Network (DFS)\n";
+        cout << "16. Find Alternative Route\n";
+        cout << "17. Display Route Distance\n";
+        cout << "18. Estimate Travel Time\n";
+        cout << "19. Display Route Details\n";
+        cout << "20. Check Network Connectivity\n";
+
+        cout << "\n0. Exit\n";
 
         choice = getValidInt("\nEnter your choice: ");
 
@@ -130,7 +141,7 @@ int main() {
                 destinationID,
                 distance,
                 speedLimit,
-                bidirectional
+                bidirectional == 1
             );
             break;
         }
@@ -149,25 +160,17 @@ int main() {
         }
 
         case 6: {
-            int sourceID = getValidID("Enter Source Location ID: ");
-            int destinationID = getValidID("Enter Destination Location ID: ");
-
-            network.FindshortestRoute(sourceID, destinationID);
-            break;
-        }
-
-        case 7: {
             network.UndoLastOperation();
             break;
         }
 
-        case 8: {
+        case 7: {
             int id = getValidID("Enter Location ID to search: ");
             network.SearchLocation(id);
             break;
         }
 
-        case 9: {
+        case 8: {
             int sourceID = getValidID("Enter Source ID: ");
             int destinationID = getValidID("Enter Destination ID: ");
             double distance = getValidDouble("Enter New Distance: ");
@@ -176,7 +179,7 @@ int main() {
             break;
         }
 
-        case 10: {
+        case 9: {
             int sourceID = getValidID("Enter Source ID: ");
             int destinationID = getValidID("Enter Destination ID: ");
             int limit = getValidInt("Enter New Speed Limit: ");
@@ -185,7 +188,7 @@ int main() {
             break;
         }
 
-        case 11: {
+        case 10: {
             int sourceID = getValidID("Enter Source ID: ");
             int destinationID = getValidID("Enter Destination ID: ");
 
@@ -193,15 +196,100 @@ int main() {
             break;
         }
 
-        case 12: {
+        case 11: {
             int sourceID = getValidID("Enter Source ID: ");
             int destinationID = getValidID("Enter Destination ID: ");
 
             network.OpenRoad(sourceID, destinationID);
             break;
         }
-        case 13: {
+
+        case 12: {
             network.DisplayStatistics();
+            break;
+        }
+
+        case 13: {
+            int sourceID = getValidID("Enter Source Location ID: ");
+            int destinationID = getValidID("Enter Destination Location ID: ");
+
+            network.FindshortestRoute(sourceID, destinationID);
+            break;
+        }
+
+        case 14: {
+            int sourceID = getValidID("Enter Starting Location ID: ");
+            network.FindReachableLocations(sourceID);
+            break;
+        }
+
+        case 15: {
+            int sourceID = getValidID("Enter Starting Location ID: ");
+            network.ExploreNetwork(sourceID);
+            break;
+        }
+
+        case 16: {
+            int sourceID = getValidID("Enter Source ID: ");
+            int destinationID = getValidID("Enter Destination ID: ");
+
+            int avoidSourceID = getValidID("Enter Road Source ID to Avoid: ");
+            int avoidDestinationID = getValidID("Enter Road Destination ID to Avoid: ");
+
+            network.AlternativeRoute(
+                sourceID,
+                destinationID,
+                avoidSourceID,
+                avoidDestinationID
+            );
+            break;
+        }
+
+        case 17: {
+            int sourceID = getValidID("Enter Source ID: ");
+            int destinationID = getValidID("Enter Destination ID: ");
+
+            double distance = network.RouteDistance(sourceID, destinationID);
+
+            if (distance >= 0) {
+                cout << "Route Distance: " << distance << " km\n";
+            }
+            break;
+        }
+
+        case 18: {
+            int sourceID = getValidID("Enter Source ID: ");
+            int destinationID = getValidID("Enter Destination ID: ");
+
+            double time = network.EstimationTime(sourceID, destinationID);
+
+            if (time >= 0) {
+                cout << "Estimated Travel Time: " << time << " hours\n";
+            }
+            break;
+        }
+
+        case 19: {
+            network.DisplayGraph();
+
+            int sourceID = getValidID("Enter Source ID: ");
+            int destinationID = getValidID("Enter Destination ID: ");
+
+            network.RouteDetails(sourceID, destinationID);
+            break;
+        }
+
+        case 20: {
+            int sourceID = getValidID("Enter Starting Location ID: ");
+
+            bool connected = network.CheckConnectivity(sourceID);
+
+            if (connected) {
+                cout << "Network is connected.\n";
+            }
+            else {
+                cout << "Network is not fully connected.\n";
+            }
             break;
         }
 
@@ -210,7 +298,7 @@ int main() {
             break;
 
         default:
-            cout << "Invalid choice! Select an option from 0 to 12.\n";
+            cout << "Invalid choice! Select an option from 0 to 20.\n";
         }
 
     } while (choice != 0);

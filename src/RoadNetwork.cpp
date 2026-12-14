@@ -172,7 +172,43 @@ void RoadNetwork::CloseRoad(int sourceID, int destinationID){
 
     
 }
+void RoadNetwork::RouteDetails(int sourceID , int destinationID){
+    routealgo.RouteDetails(sourceID , destinationID);
+    double time = EstimationTime(sourceID,destinationID);
+
+}
 void RoadNetwork::DisplayStatistics(){
-    ShowNetwork();
-    
+    ShowNetwork();   
+}
+
+// BFS
+void RoadNetwork::FindReachableLocations(int sourceID) {
+    routealgo.BFS(sourceID);
+}
+
+// DFS
+void RoadNetwork::ExploreNetwork(int sourceID) {
+    routealgo.DFS(sourceID);
+}
+
+// Alternative Route
+void RoadNetwork::AlternativeRoute(int sourceID, int destinationID,
+                                    int avoidSourceID, int avoidDestinationID) {
+    routealgo.AlternativeRoute(sourceID, destinationID,
+                               avoidSourceID, avoidDestinationID);
+}
+
+// Route Distance
+double RoadNetwork::RouteDistance(int sourceID, int destinationID) {
+    return routealgo.RouteDistance(sourceID, destinationID);
+}
+
+// Estimated Travel Time
+double RoadNetwork::EstimationTime(int sourceID, int destinationID) {
+    return routealgo.EstimationTime(sourceID, destinationID);
+}
+
+// Connectivity
+bool RoadNetwork::CheckConnectivity(int sourceID) {
+    return routealgo.CheckCOnnectivity(sourceID);
 }

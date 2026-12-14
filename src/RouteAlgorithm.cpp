@@ -8,38 +8,68 @@
 RouteAlgorithm::RouteAlgorithm(Graph* g) {
     graph = g;
 }
-void RouteAlgorithm::RouteDetails(int sourceID , int destinationID){
-    RouteResult route = RunDijkstra(sourceID,destinationID,-1,-1,false,false);
-    if (route.Distance<0){
+
+void RouteAlgorithm::RouteDetails(int sourceID, int destinationID) {
+    RouteResult route = RunDijkstra(sourceID, destinationID, -1, -1, false, false);
+
+    if (route.Distance < 0) {
         return;
     }
-    std::cout << "================= Route Details ================="<<std::endl;
-    for (int i = 0 ; i < route.count - 1; i++){
-        int path = route.Path[i];
-        int dest = route.Path[i+1];
-        Location*source = graph->FindLocation(path);
-        if (source==nullptr){
-            std::cout << "Source Location not found"<<std::endl;
-            return;
-        }
-        Road*roadtemp = source->roadHead;
-        while (roadtemp!=nullptr&&roadtemp->getDestinsationId()!=dest){
-            roadtemp=roadtemp->next;
-        }
-        if (roadtemp==nullptr){
-            std::cout << "Road not found"<<std::endl;
-            return;
-        }
-            std::cout << "Road toward destination ID: "<<roadtemp->getDestinsationId()<<std::endl;
-            std::cout << "Road Speed Limit: "<<roadtemp->getSpeedLimit()<<std::endl;
-            std::cout << "Road status traffic: "<<roadtemp->getroadStatus()<<std::endl;
-            std::cout << "Distance: "<<roadtemp->getDIstance()<<std::endl;
-            std::cout<<(roadtemp->getbiDirectional()? "Two-way" : "One-way")<<std::endl;
-    }
-    std::cout << "Total Route distance: "<<route.Distance<<" km"<<std::endl;
-    std::cout << "====================================================="<<std::endl;
 
+    std::cout << "================= Route Details =================" << std::endl;
+
+    for (int i = 0; i < route.count - 1; i++) {
+        int path = route.Path[i];
+        int dest = route.Path[i + 1];
+
+        Location* source = graph->FindLocation(path);
+
+        if (source == nullptr) {
+            std::cout << "Source Location not found" << std::endl;
+            return;
+        }
+
+        Road* roadtemp = source->roadHead;
+
+        while (roadtemp != nullptr && roadtemp->getDestinsationId() != dest) {
+            roadtemp = roadtemp->next;
+        }
+
+        if (roadtemp == nullptr) {
+            std::cout << "Road not found" << std::endl;
+            return;
+        }
+
+        std::cout << "Road toward destination ID: " << roadtemp->getDestinsationId() << std::endl;
+        std::cout << "Road Speed Limit: " << roadtemp->getSpeedLimit() << std::endl;
+        std::cout << "Road Status: "
+                  << (roadtemp->getroadStatus() ? "Open" : "Closed") << std::endl;
+        std::cout << "Distance: " << roadtemp->getDIstance() << std::endl;
+        std::cout << (roadtemp->getbiDirectional() ? "Two-way" : "One-way") << std::endl;
+    }
+    std::cout << "Total Route distance: " << route.Distance << " km" << std::endl;
+    std::cout << "=====================================================" << std::endl;
+    double time = 0;
+    for (int i = 0; i < route.count - 1; i++) {
+        int path = route.Path[i];
+        int dest = route.Path[i + 1];
+        Location* source = graph->FindLocation(path);
+        if (source == nullptr) {
+            return;
+        }
+        Road* roadtemp = source->roadHead;
+        while (roadtemp != nullptr && roadtemp->getDestinsationId() != dest) {
+            roadtemp = roadtemp->next;
+        }
+        if (roadtemp == nullptr || roadtemp->getSpeedLimit() <= 0) {
+            return;
+        }
+        time += roadtemp->getDIstance() / roadtemp->getSpeedLimit();
+    }
+    std::cout << "Estimated Travel Time: " << time << " hours" << std::endl;
+    std::cout << "=====================================================" << std::endl;
 }
+
 double RouteAlgorithm::EstimationTime(int sourceID , int destinationID){
     if (sourceID < 0 || sourceID >= 100 || destinationID < 0 || destinationID >= 100){
         std::cout << "Invalid. The ID location is out of boundary"<<std::endl;
@@ -184,7 +214,7 @@ RouteResult RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int av
         current = prev[current];
     }
 
-    std::cout << "Shortest path: ";
+    std::cout << "======================= SHORTEST PATH ======================="<<std::endl;
     for (int i = count -1 ; i >=0 ; i--) {
         Location*currentLocation = graph->FindLocation(path[i]);
         if (currentLocation!=nullptr){
@@ -193,7 +223,6 @@ RouteResult RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int av
         if (i > 0) {
             std::cout << " -> ";
         }
-        std::cout << std::endl;
     }
     std::cout << std::endl;
     RouteResult result{};
@@ -204,21 +233,21 @@ RouteResult RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int av
     }
     return result;
 }
-void RouteAlgorithm::RouteDistance(int sourceID , int destinationID){
+double RouteAlgorithm::RouteDistance(int sourceID , int destinationID){
     if (sourceID<0||sourceID>=100){
         std::cout << "Invalid Source Location ID"<<std::endl;
-        return;
+        return -1;
     }
     if (destinationID<0||destinationID>=100){
         std::cout << "Invalid destination Location ID"<<std::endl;
-        return;
+        return -1;
     }
     RouteResult route = RunDijkstra(sourceID,destinationID,-1,-1,false,false);
     if (route.Distance == -1){
-        return;
+        return -1;
     }
     std::cout << "Total Distance: "<<route.Distance<<" km"<<std::endl;
-    return;
+    return route.Distance;
 }
 bool RouteAlgorithm::CheckCOnnectivity(int sourceID){
     int visitedcount = BFS(sourceID);
