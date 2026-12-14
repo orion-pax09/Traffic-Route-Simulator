@@ -2,6 +2,11 @@
 #include "HashTable.h"
 #include "Road.h"
 #include <iostream>
+void RoadNetwork::ShowNetwork(){
+    std::cout << "================= Current Network ================="<<std::endl;
+    graph.DisplayAllInfo();
+    std::cout << "==================================================="<<std::endl;
+}
 RoadNetwork::RoadNetwork():routealgo(&graph) , undomanager(&graph){
 }
 void RoadNetwork::AddLocation(int id , std::string name){
@@ -9,6 +14,7 @@ void RoadNetwork::AddLocation(int id , std::string name){
     if (success){
         hash.insert(id);
     }
+    ShowNetwork();
 }
 void RoadNetwork::RemoveRoad(int sourceID, int destinationID) {
     RoadInfo info{};
@@ -25,12 +31,16 @@ void RoadNetwork::RemoveRoad(int sourceID, int destinationID) {
         undomanager.push(record);
         std::cout << "Undo record saved" << std::endl;
     }
+    ShowNetwork();
+    
 }
 void RoadNetwork::RemoveLocation(int sourceID){
     bool success = graph.RemoveLocation(sourceID);
     if (success){
         hash.remove(sourceID);
     }
+    ShowNetwork();
+    
 }
 void RoadNetwork::AddRoad(int sourceID , int DestinationID ,  double distance , int Limit , bool isBidirectional ){
     UndoRecord record{};
@@ -42,15 +52,18 @@ void RoadNetwork::AddRoad(int sourceID , int DestinationID ,  double distance , 
         undomanager.push(record);
         std::cout << "Undo record saved."<<std::endl;
     }
+    ShowNetwork();
+    
 }
 void RoadNetwork::FindshortestRoute(int sourceID , int destinationID){
     routealgo.Dijkstra(sourceID , destinationID);
 }
 void RoadNetwork::UndoLastOperation(){
     undomanager.Undo();
+    ShowNetwork();
 }
 void RoadNetwork::DisplayGraph(){
-    graph.displayGraph();
+    ShowNetwork();
 }
 bool RoadNetwork::SearchLocation(int sourceID){
     if (hash.search(sourceID)){
@@ -79,6 +92,8 @@ void RoadNetwork::UpdateDistance(int sourceID, int destinationID, double distanc
     record.oldDistance = road->getDIstance();
     graph.updateDistance(sourceID, destinationID, distance);
     undomanager.push(record);
+    ShowNetwork();
+    
 }
 void RoadNetwork::UpdateSpeedLimit(int sourceID, int destinationID, int limit){
     Location* source = graph.FindLocation(sourceID);
@@ -99,6 +114,8 @@ void RoadNetwork::UpdateSpeedLimit(int sourceID, int destinationID, int limit){
     record.oldSpeedlimit = road->getSpeedLimit();
     graph.updateSpeedLimit(sourceID, destinationID, limit);
     undomanager.push(record);
+    ShowNetwork();
+    
 }
 void RoadNetwork::OpenRoad(int sourceID, int destinationID){
     Location*source = graph.FindLocation(sourceID);
@@ -112,6 +129,10 @@ void RoadNetwork::OpenRoad(int sourceID, int destinationID){
     if (road==nullptr){
         return;
     }
+    if (road->getroadStatus()==true){
+        std::cout << "Road is already opened"<<std::endl;
+        return;
+    }
     UndoRecord record{};
     record.type = UPDATE_ROADSTATUS;
     record.sourceID = sourceID;
@@ -119,6 +140,9 @@ void RoadNetwork::OpenRoad(int sourceID, int destinationID){
     record.oldstatus = road->getroadStatus();
     road->setroadStatus(true);
     undomanager.push(record);
+    std::cout << "Undo record saved"<<std::endl;
+    ShowNetwork();
+    
 }
 void RoadNetwork::CloseRoad(int sourceID, int destinationID){
     Location*source = graph.FindLocation(sourceID);
@@ -132,6 +156,10 @@ void RoadNetwork::CloseRoad(int sourceID, int destinationID){
     if (road == nullptr){
         return;
     }
+    if (road->getroadStatus()==false){
+        std::cout << "Road is already closed."<<std::endl;
+        return;
+    }
     UndoRecord record{};
     record.type = UPDATE_ROADSTATUS;
     record.sourceID = sourceID;
@@ -139,7 +167,12 @@ void RoadNetwork::CloseRoad(int sourceID, int destinationID){
     record.oldstatus = road->getroadStatus();
     road->setroadStatus(false);
     undomanager.push(record);
+    std::cout << "Undo record saved."<<std::endl;
+    ShowNetwork();
+
+    
 }
 void RoadNetwork::DisplayStatistics(){
-    graph.DisplayAllInfo();
+    ShowNetwork();
+    
 }

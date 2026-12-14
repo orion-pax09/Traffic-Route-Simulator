@@ -24,6 +24,7 @@ bool Graph::addLocation(int id , std::string&name){
         temp->next = newLocation;
     }
     totalLocation++;
+    std::cout << "Location added successfully"<<std::endl;
     return true;
 }
 void Graph::displayGraph(){
@@ -246,6 +247,8 @@ bool Graph::addRoad(int sourceID , int destinationID , double distance,
         }
         delete reverseRoad;
     }
+    std::cout << "Road removed successfully"<<std::endl;
+
     return true;
 }
 void Road::setOpen(bool open){
@@ -286,6 +289,7 @@ void Graph::closeRoad(int sourceID , int destinationID){
             otherside = otherside->next;
         }
     }
+    std::cout << "Road is closed successfully"<<std::endl;
 }
 void Graph::OpenRoad(int sourceID , int destinationID){
     if (head == nullptr){
@@ -321,7 +325,9 @@ void Graph::OpenRoad(int sourceID , int destinationID){
                 otherside=otherside->next;
                 }
             }
+            std::cout << "Road is opened successfully"<<std::endl;
         }
+
 void Road::setDistance(double DISTANCE){
     distance = DISTANCE;
     return;
@@ -426,6 +432,7 @@ void Road::setLimit(int Limit){
                 tempb->setLimit(Limit);
             }
         }
+        std::cout << "Speed limit updaterd successfully"<<std::endl;
     }
     void Road::setroadStatus(bool isopen){
         this->isOpen = isopen;
@@ -469,6 +476,7 @@ void Road::setLimit(int Limit){
                 tempB->setroadStatus(isopen);
             }
         }
+        std::cout << "Road updated successfully"<<std::endl;
     }
     int Road::getSpeedLimit(){
         return this->speedLimit;
@@ -551,59 +559,81 @@ void Graph::CountLocations() {
     }
     std::cout << "Total Locations: " << count << std::endl;
 }
-void Graph::DisplayAllInfo(){
+
+void Graph::DisplayAllInfo() {
     int location = 0;
     int roadEnteries = 0;
     int oneway = 0;
     int bidirectional = 0;
     int openroad = 0;
     int closedroad = 0;
-    Location*temp = head;
-    while(temp!=nullptr){
+
+    Location* temp = head;
+
+    while (temp != nullptr) {
         location++;
-        std::cout<<"Location name: "<<temp->getName()<<" ( ID: "<<temp->getID()<<" )"<<std::endl;
-        Road*roadtemp = temp->roadHead;
-        if (roadtemp==nullptr){
-            std::cout << "No connected road"<<std::endl;
-            return;
+
+        std::cout << "\nLocation name: " << temp->getName()
+                  << " (ID: " << temp->getID() << ")" << std::endl;
+
+        Road* roadtemp = temp->roadHead;
+
+        if (roadtemp == nullptr) {
+            std::cout << "No connected road" << std::endl;
         }
-        while (roadtemp!=nullptr){
-            Location*destination = FindLocation(roadtemp->getDestinsationId());
-            std::cout << "       Road to: ";
-            if (destination!=nullptr){
-                std::cout << destination->getName()<<" (ID: "<<destination->getID()<<" )";
+
+        while (roadtemp != nullptr) {
+            Location* destination = FindLocation(roadtemp->getDestinsationId());
+
+            std::cout << "    Road to: ";
+
+            if (destination != nullptr) {
+                std::cout << destination->getName()
+                          << " (ID: " << destination->getID() << ")"
+                          << std::endl;
             }
-            std::cout << "    Distance: "<<roadtemp->getDIstance()<<" km"<<std::endl;
-            std::cout << "    Speed Limit: "<<roadtemp->getSpeedLimit()<<" km/h";
-            std::cout << "    Road Type: "<<(roadtemp->getbiDirectional()?"Two-way road" : "One-way road")<<std::endl;
-            std::cout << "    Status: "<<(roadtemp->getroadStatus()?"Open for traffic" : "Closed for traffic")<<std::endl;
+
+            std::cout << "    Distance: " << roadtemp->getDIstance() << " km" << std::endl;
+            std::cout << "    Speed Limit: " << roadtemp->getSpeedLimit() << " km/h" << std::endl;
+
+            std::cout << "    Road Type: "
+                      << (roadtemp->getbiDirectional() ? "Two-way road" : "One-way road")
+                      << std::endl;
+
+            std::cout << "    Status: "
+                      << (roadtemp->getroadStatus() ? "Open for traffic" : "Closed for traffic")
+                      << std::endl;
+
             roadEnteries++;
-            if (roadtemp->getbiDirectional()){
+
+            if (roadtemp->getbiDirectional()) {
                 bidirectional++;
-            }
-            else{
+            } else {
                 oneway++;
             }
-            if (roadtemp->getroadStatus()){
+
+            if (roadtemp->getroadStatus()) {
                 openroad++;
-            }
-            else{
+            } else {
                 closedroad++;
             }
+
             roadtemp = roadtemp->next;
         }
+
         temp = temp->next;
     }
-    std::cout << "==================== Summary ===================="<<std::endl;
-    std::cout << "Total Location: "<<location<<std::endl;
-    std::cout << "Total Road enteries"<<std::endl;
-    std::cout << "One-way Enteries: "<<oneway<<std::endl;
-    std::cout << "Two-way Enteries: "<<bidirectional<<std::endl;
-    std::cout << "Open for traffic road: "<<oneway<<std::endl;
-    std::cout << "Closed for traffic road: "<<closedroad<<std::endl;
-    std::cout << "================================================="<<std::endl;
 
+    std::cout << "\n==================== Summary ====================" << std::endl;
+    std::cout << "Total Locations: " << location << std::endl;
+    std::cout << "Total Road Entries: " << roadEnteries << std::endl;
+    std::cout << "One-way Entries: " << oneway << std::endl;
+    std::cout << "Two-way Entries: " << bidirectional << std::endl;
+    std::cout << "Open Roads: " << openroad << std::endl;
+    std::cout << "Closed Roads: " << closedroad << std::endl;
+    std::cout << "=================================================" << std::endl;
 }
+
 Graph::~Graph(){
     Location*temp = head;
     while (temp!=nullptr){

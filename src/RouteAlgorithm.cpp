@@ -185,11 +185,15 @@ RouteResult RouteAlgorithm::RunDijkstra(int sourceID, int destinationID , int av
     }
 
     std::cout << "Shortest path: ";
-    for (int i = count - 1; i >= 0; i--) {
-        std::cout << path[i];
+    for (int i = count -1 ; i >=0 ; i--) {
+        Location*currentLocation = graph->FindLocation(path[i]);
+        if (currentLocation!=nullptr){
+            std::cout << currentLocation->getName() << "(ID: "<<currentLocation->getID() << ")";
+        }
         if (i > 0) {
             std::cout << " -> ";
         }
+        std::cout << std::endl;
     }
     std::cout << std::endl;
     RouteResult result{};
