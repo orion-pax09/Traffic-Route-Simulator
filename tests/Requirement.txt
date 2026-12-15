@@ -1,0 +1,51 @@
+# Traffic Route Simulator — Requirements
+
+## 1. Project Overview
+A C++ based Traffic Route Simulator that manages a road network and provides route-finding functionality using Data Structures and Algorithms.
+
+## 2. Software Requirements
+- Operating System: Windows 10/11
+- Programming Language: C++
+- Compiler: GCC (MinGW-w64 / MSYS2)
+- Code Editor: Visual Studio Code
+- C++ Standard: C++17
+
+## 3. Hardware Requirements
+- Processor: Dual-core processor or higher
+- RAM: 4 GB minimum
+- Storage: 100 MB free space
+
+## 4. Data Structures Used
+- Graph: Represents locations and road connections.
+- Singly Linked List: Stores locations and roads.
+- Hash Table: Searches locations using IDs or names.
+- Stack: Implements undo operations.
+- Queue: Supports Breadth-First Search (BFS).
+- Min Heap: Supports Dijkstra's shortest-path algorithm.
+
+## 5. Algorithms Used
+- Dijkstra's Algorithm: Finds the shortest route.
+- Breadth-First Search (BFS): Traverses reachable locations and checks connectivity.
+- Depth-First Search (DFS): Explores the road network.
+
+## 6. Functional Requirements
+1. Add and remove locations.
+2. Add and remove roads.
+3. Open and close roads.
+4. Update road distance and speed limit.
+5. Display road information.
+6. Display the complete road network.
+7. Search for locations using a hash table.
+8. Undo the last supported road operation.
+9. Find the shortest route.
+10. Find reachable locations.
+11. Explore the network using DFS.
+12. Find alternative routes.
+13. Calculate route distance.
+14. Estimate travel time.
+15. Display step-by-step route details.
+16. Check network connectivity.
+
+## 7. External Dependencies
+- No external third-party libraries required.
+- Uses standard C++ libraries.

@@ -2,18 +2,19 @@
 #define GRAPH_H
 
 #include "Location.h"
+#include "roadinfo.h"
 class Graph{
     private:
     int totalLocation;
     public:
     Location*head;
     Graph();
-    void addLocation(int id , std::string&name);
+    bool addLocation(int id , std::string&name);
     void displayGraph();
-    void RemoveLocation(int id , std::string name);
-    void addRoad(int sourceID , int destinationID , double distance,
+    bool RemoveLocation(int id);
+    bool addRoad(int sourceID , int destinationID , double distance,
     int Limit , bool isbiDirectional);
-    void RemoveRoad(int sourceID , int DestinationID);
+    bool RemoveRoad(int sourceID , int DestinationID,RoadInfo&info);
     void OpenRoad(int sourceID , int destinationID);
     void closeRoad(int sourceID , int destinationID);
     void updateDistance(int sourceID , int destinationID , double newDistance);
@@ -22,8 +23,9 @@ class Graph{
     void updateSpeedLimit(int sourceId , int destinationID , int Limit);
     void UpdateRoadstatus(int sourceid , int destinationID , bool open);
     void SearchRoad(int sourceID , int destinationID);
-    void Graph::CountRoads();
+    void CountRoads();
     void CountLocations();
+    void DisplayAllInfo();
     ~Graph();
 };
 #endif
