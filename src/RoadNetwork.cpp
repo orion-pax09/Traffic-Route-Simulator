@@ -172,14 +172,17 @@ void RoadNetwork::CloseRoad(int sourceID, int destinationID){
 
     
 }
-void RoadNetwork::RouteDetails(int sourceID , int destinationID){
-    routealgo.RouteDetails(sourceID , destinationID);
-    double time = EstimationTime(sourceID,destinationID);
 
+void RoadNetwork::RouteDetails(int sourceID, int destinationID) {
+    routealgo.RouteDetails(sourceID, destinationID);
 }
-void RoadNetwork::DisplayStatistics(){
-    ShowNetwork();   
+
+void RoadNetwork::DisplayStatistics() {
+    std::cout << "\n========== NETWORK STATISTICS ==========\n";
+    graph.DisplayAllInfo();
+    std::cout << "=========================================\n";
 }
+
 
 // BFS
 void RoadNetwork::FindReachableLocations(int sourceID) {

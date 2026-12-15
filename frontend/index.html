@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111418">
+    <title>Traffic Route Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">TR</div>
+            <div><strong>Traffic Route</strong><span>SIMULATOR</span></div>
+        </div>
+
+        <div class="side-label">WORKSPACE</div>
+        <nav>
+            <button class="nav-item active" data-view="overview">▦ Overview</button>
+            <button class="nav-item" data-view="network">⌘ Road Network</button>
+            <button class="nav-item" data-view="routes">⇢ Route Planner</button>
+            <button class="nav-item" data-view="vehicles">▣ Vehicles</button>
+            <button class="nav-item" data-view="signals">◉ Traffic Signals</button>
+            <button class="nav-item" data-view="congestion">▤ Congestion</button>
+            <button class="nav-item" data-view="reports">▥ Reports</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span> Traffic Simulator
+            <small id="connection-label">Connecting to C++...</small>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">TRAFFIC MANAGEMENT SYSTEM</div>
+                <h1 id="page-title">Overview</h1>
+            </div>
+            <div class="top-actions">
+                <span class="local-pill" id="connection-pill"><i></i> Connecting</span>
+                <div class="avatar">TR</div>
+            </div>
+        </header>
+
+        <section class="notice" id="backend-notice">
+            <strong>Traffic Route Simulator</strong>
+            <span>Connecting to the C++ simulation backend.</span>
+        </section>
+
+        <!-- OVERVIEW -->
+        <section class="view active" id="overview-view">
+            <div class="welcome-row">
+                <div>
+                    <h2>Live Traffic Network</h2>
+                    <p>Visualize your actual C++ graph and traffic simulation.</p>
+                </div>
+                <button class="primary-btn" data-goto="network">+ Manage Network</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card"><span>Total Locations</span><strong id="stat-locations">0</strong><small>Network junctions</small></article>
+                <article class="stat-card"><span>Road Entries</span><strong id="stat-roads">0</strong><small>Directed roads</small></article>
+                <article class="stat-card"><span>Open Roads</span><strong id="stat-open">0</strong><small>Available roads</small></article>
+                <article class="stat-card"><span>Closed Roads</span><strong id="stat-closed">0</strong><small>Unavailable roads</small></article>
+            </div>
+
+            <article class="panel map-panel">
+                <div class="panel-heading">
+                    <div><h3>City Traffic Map</h3><p>Live locations, roads and selected route</p></div>
+                    <span class="tag">LIVE GRAPH</span>
+                </div>
+                <div class="map-toolbar">
+                    <span>NETWORK VISUALIZATION</span>
+                    <button class="small-btn" id="refresh-map">Refresh map</button>
+                </div>
+                <div id="city-map" class="city-map">
+                    <div class="empty-state">Loading network...</div>
+                </div>
+                <div class="map-legend">
+                    <span><i class="legend-road"></i> Road</span>
+                    <span><i class="legend-route"></i> Selected route</span>
+                    <span><i class="legend-node"></i> Junction</span>
+                    <span><i class="legend-car"></i> Vehicle</span>
+                    <span><i class="legend-closed"></i> Closed road</span>
+                </div>
+            </article>
+
+            <div class="content-grid">
+                <article class="panel">
+                    <h3>Quick Actions</h3>
+                    <div class="quick-list">
+                        <button data-goto="network">+ Add location or road <span>→</span></button>
+                        <button data-goto="routes">Find shortest route <span>→</span></button>
+                        <button data-goto="vehicles">Manage vehicles <span>→</span></button>
+                        <button data-goto="signals">Traffic signals <span>→</span></button>
+                    </div>
+                </article>
+                <article class="panel">
+                    <h3>Simulation Status</h3>
+                    <p id="map-status">Waiting for network data.</p>
+                    <p id="vehicle-status">No vehicle data loaded.</p>
+                </article>
+            </div>
+
+            <article class="panel table-panel">
+                <h3>Road Connections</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>From</th><th>To</th><th>Distance</th><th>Speed</th><th>Status</th></tr></thead>
+                        <tbody id="road-table"></tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <!-- NETWORK -->
+        <section class="view" id="network-view">
+            <div class="section-intro"><h2>Road Network Management</h2><p>Add locations and connect roads in your C++ graph.</p></div>
+            <div class="content-grid">
+                <article class="panel">
+                    <h3>Add Location</h3>
+                    <form id="location-form" class="form-stack">
+                        <label>Location ID<input id="location-id" type="number" min="0" max="99" required></label>
+                        <label>Location Name<input id="location-name" required placeholder="e.g. Hospital"></label>
+                        <button class="primary-btn">Add Location</button>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Add Road</h3>
+                    <form id="road-form" class="form-stack">
+                        <label>Source<select id="road-source" required></select></label>
+                        <label>Destination<select id="road-destination" required></select></label>
+                        <div class="two-fields">
+                            <label>Distance (km)<input id="road-distance" type="number" min="0.1" step="0.1" required></label>
+                            <label>Speed Limit<input id="road-speed" type="number" min="1" required></label>
+                        </div>
+                        <label class="check-label"><input id="road-bidirectional" type="checkbox" checked> Bidirectional road</label>
+                        <button class="primary-btn">Add Road</button>
+                    </form>
+                </article>
+            </div>
+            <article class="panel table-panel">
+                <h3>Registered Locations</h3>
+                <div class="table-wrap">
+                    <table><thead><tr><th>ID</th><th>Name</th></tr></thead><tbody id="location-table"></tbody></table>
+                </div>
+            </article>
+        </section>
+
+        <!-- ROUTES -->
+        <section class="view" id="routes-view">
+            <div class="section-intro"><h2>Route Planner</h2><p>Find and highlight a shortest path on the live network.</p></div>
+            <article class="panel">
+                <form id="route-form" class="route-form">
+                    <label>Start Location<select id="route-start" required></select></label>
+                    <div class="route-arrow">⇢</div>
+                    <label>Destination<select id="route-end" required></select></label>
+                    <button class="primary-btn">Find Shortest Route</button>
+                </form>
+                <div id="route-result" class="empty-state">Select a source and destination.</div>
+                <div id="route-map" class="city-map route-map"></div>
+            </article>
+        </section>
+
+        <!-- VEHICLES -->
+        <section class="view" id="vehicles-view">
+            <div class="section-intro"><h2>Vehicle Management</h2><p>Register vehicles, assign routes and move them through the network.</p></div>
+            <div class="content-grid">
+                <article class="panel">
+                    <h3>Add Vehicle</h3>
+                    <form class="form-stack action-form" data-action="add_vehicle">
+                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <label>Vehicle Type<select name="type"><option>Car</option><option>Bus</option><option>Motorcycle</option><option>Ambulance</option></select></label>
+                        <label>Current Location<select name="from" class="location-options" required></select></label>
+                        <button class="primary-btn">Register Vehicle</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Assign Destination</h3>
+                    <form class="form-stack action-form" data-action="assign_route">
+                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <label>Destination<select name="to" class="location-options" required></select></label>
+                        <button class="primary-btn">Assign Route</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Vehicle Movement</h3>
+                    <form class="form-stack action-form" data-action="move_vehicle">
+                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <button class="primary-btn">Move One Junction</button><pre class="action-output"></pre>
+                    </form>
+                    <form class="form-stack action-form" data-action="complete_traversal">
+                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <button class="primary-btn">Complete Road Traversal</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+            </div>
+            <article class="panel">
+                <div class="panel-heading"><h3>Vehicles on Map</h3><button class="small-btn" id="refresh-vehicles">Refresh</button></div>
+                <div class="table-wrap"><table><thead><tr><th>Vehicle ID</th><th>Current Junction</th><th>Destination</th><th>Status</th></tr></thead><tbody id="vehicle-table"></tbody></table></div>
+            </article>
+        </section>
+
+        <!-- SIGNALS -->
+        <section class="view" id="signals-view">
+            <div class="section-intro"><h2>Traffic Signals</h2><p>Manage signal states and emergency priority.</p></div>
+            <div class="content-grid">
+                <article class="panel">
+                    <h3>Install Signal</h3>
+                    <form class="form-stack action-form" data-action="install_signal">
+                        <label>Junction ID<input name="id" type="number" required></label>
+                        <button class="primary-btn">Install Traffic Light</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Signal Control</h3>
+                    <form class="form-stack action-form" data-action="signal_red">
+                        <label>Junction ID<input name="id" type="number" required></label><button class="primary-btn">Set RED</button><pre class="action-output"></pre>
+                    </form>
+                    <form class="form-stack action-form" data-action="signal_yellow">
+                        <label>Junction ID<input name="id" type="number" required></label><button class="primary-btn">Set YELLOW</button><pre class="action-output"></pre>
+                    </form>
+                    <form class="form-stack action-form" data-action="signal_green">
+                        <label>Junction ID<input name="id" type="number" required></label><button class="primary-btn">Set GREEN</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Emergency Override</h3>
+                    <form class="form-stack action-form" data-action="emergency">
+                        <label>Junction ID<input name="id" type="number" required></label>
+                        <label>Vehicle Type<select name="type"><option>Ambulance</option><option>FireTruck</option><option>Police</option></select></label>
+                        <button class="primary-btn">Activate Override</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Signal Information</h3>
+                    <form class="action-form" data-action="all_signals"><button class="primary-btn">Display All Signals</button><pre class="action-output"></pre></form>
+                </article>
+            </div>
+        </section>
+
+        <!-- CONGESTION -->
+        <section class="view" id="congestion-view">
+            <div class="section-intro"><h2>Congestion Management</h2><p>Configure road capacity and record vehicle flow.</p></div>
+            <div class="content-grid">
+                <article class="panel">
+                    <h3>Road Capacity</h3>
+                    <form class="form-stack action-form" data-action="set_capacity">
+                        <label>Source ID<input name="from" type="number" required></label>
+                        <label>Destination ID<input name="to" type="number" required></label>
+                        <label>Capacity<input name="capacity" type="number" min="1" required></label>
+                        <button class="primary-btn">Configure Capacity</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Vehicle Entry / Exit</h3>
+                    <form class="form-stack action-form" data-action="vehicle_entry">
+                        <label>Source ID<input name="from" type="number" required></label>
+                        <label>Destination ID<input name="to" type="number" required></label>
+                        <button class="primary-btn">Record Entry</button><pre class="action-output"></pre>
+                    </form>
+                    <form class="form-stack action-form" data-action="vehicle_exit">
+                        <label>Source ID<input name="from" type="number" required></label>
+                        <label>Destination ID<input name="to" type="number" required></label>
+                        <button class="primary-btn">Record Exit</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+                <article class="panel">
+                    <h3>Congestion Reports</h3>
+                    <form class="action-form" data-action="congestion_alerts"><button class="primary-btn">Show Alerts</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="busiest_road"><button class="primary-btn">Busiest Road</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="road_usage"><button class="primary-btn">Road Usage</button><pre class="action-output"></pre></form>
+                </article>
+                <article class="panel">
+                    <h3>Congestion-Aware Route</h3>
+                    <form class="form-stack action-form" data-action="congestion_route">
+                        <label>Source ID<input name="from" type="number" required></label>
+                        <label>Destination ID<input name="to" type="number" required></label>
+                        <button class="primary-btn">Suggest Route</button><pre class="action-output"></pre>
+                    </form>
+                </article>
+            </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section class="view" id="reports-view">
+            <div class="section-intro"><h2>Reports & Statistics</h2><p>Review simulation output and traffic reports.</p></div>
+            <div class="content-grid">
+                <article class="panel">
+                    <h3>Vehicle Statistics</h3>
+                    <form class="action-form" data-action="total_vehicles"><button class="primary-btn">Total Vehicles</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="arrived_vehicles"><button class="primary-btn">Vehicles Arrived</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="statistics"><button class="primary-btn">Statistics Summary</button><pre class="action-output"></pre></form>
+                </article>
+                <article class="panel">
+                    <h3>Waiting & Travel</h3>
+                    <form class="action-form" data-action="waiting_vehicles"><button class="primary-btn">Waiting Vehicles</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="waiting_stats"><button class="primary-btn">Waiting Statistics</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="busiest_junctions"><button class="primary-btn">Busiest Junctions</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="travel_average"><button class="primary-btn">Average Travel Time</button><pre class="action-output"></pre></form>
+                    <form class="action-form" data-action="travel_records"><button class="primary-btn">Travel Records</button><pre class="action-output"></pre></form>
+                </article>
+                <article class="panel">
+                    <h3>Simulation Clock</h3>
+                    <form class="form-stack action-form" data-action="advance_time">
+                        <label>Seconds<input name="value" type="number" min="1" required></label>
+                        <button class="primary-btn">Advance Simulation</button><pre class="action-output"></pre>
+                    </form>
+                    <form class="action-form" data-action="clock"><button class="primary-btn">Display Current Time</button><pre class="action-output"></pre></form>
+                </article>
+            </div>
+        </section>
+
+        <footer>Traffic Route Simulator <span>•</span> C++ Integrated Dashboard</footer>
+    </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>

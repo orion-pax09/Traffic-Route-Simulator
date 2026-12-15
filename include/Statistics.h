@@ -1,3 +1,4 @@
+
 #ifndef STATISTICS_H
 #define STATISTICS_H
 
@@ -8,14 +9,11 @@ struct VehicleRecord {
     bool arrived;
 };
 
-// Reports and Statistics module.
-// Farhan's vehicle module calls registerVehicle() when a vehicle is added
-// and removeVehicle() when it is removed.
 class StatisticsManager {
 private:
     VehicleRecord vehicles[MAX_VEHICLES];
-    int count;          // vehicles currently in the simulation
-    int everAdded;      // all vehicles ever added
+    int count;
+    int everAdded;
 
     int findVehicle(int id) const;
 
@@ -24,13 +22,18 @@ public:
 
     bool registerVehicle(int id);
     bool removeVehicle(int id);
-    bool markArrived(int id);         // called when a vehicle reaches its destination
+    bool markArrived(int id);
 
-    int getTotalVehicles() const;     // Feature 9: Total Vehicles
+    // FEATURE 9: Total Vehicles
+    int getTotalVehicles() const;
     void showTotalVehicles() const;
 
-    int getArrivedCount() const;      // Feature 10: Vehicles Arrived
+    // FEATURE 10: Vehicles Arrived
+    int getArrivedCount() const;
     void showVehiclesArrived() const;
+
+    // FEATURE 23: Traffic Statistics Summary
+    void showTrafficStatisticsSummary() const;
 };
 
 #endif
