@@ -20,11 +20,11 @@ static int readInt(const char* prompt, int minValue) {
 }
 
 static void readRoad(int& src, int& dest) {
-    src = readInt("Source location ID: ", 1);
-    dest = readInt("Destination location ID: ", 1);
+    src = readInt("Source location ID: ", 0);
+    dest = readInt("Destination location ID: ", 0);
 }
 
-void runCongestionMenu(CongestionManager& cm) {
+void runCongestionMenu(CongestionManager& cm, Rerouting* rerouting, StatisticsManager* stats) {
     while (true) {
         std::cout << "\n===== CONGESTION MANAGEMENT =====\n"
                   << "1. Set road capacity (adds road if new)\n"
@@ -34,8 +34,14 @@ void runCongestionMenu(CongestionManager& cm) {
                   << "5. Congestion alerts\n"
                   << "6. Busiest road\n"
                   << "7. Road usage report\n"
-                  << "8. Sort roads by congestion\n"
-                  << "0. Exit\n";
+                  << "8. Sort roads by congestion\n";
+        if (rerouting != nullptr) std::cout << "9. Congestion-aware route\n";
+        if (stats != nullptr) std::cout << "10. Register vehicle\n"
+                                        << "11. Remove vehicle\n"
+                                        << "12. Total vehicles\n"
+                                        << "13. Mark vehicle arrived\n"
+                                        << "14. Vehicles arrived\n";
+        std::cout << "0. Exit\n";
         int choice = readInt("Choice: ", 0);
         if (choice == 0) return;
 
@@ -72,6 +78,33 @@ void runCongestionMenu(CongestionManager& cm) {
         case 6: cm.showBusiestRoad(); break;
         case 7: cm.showUsageReport(); break;
         case 8: cm.showSortedByCongestion(); break;
+        case 9:
+            if (rerouting == nullptr) { std::cout << "Invalid choice.\n"; break; }
+            readRoad(src, dest);
+            rerouting->suggestRoute(src, dest);
+            break;
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+            if (stats == nullptr) { std::cout << "Invalid choice.\n"; break; }
+            if (choice == 12) { stats->showTotalVehicles(); break; }
+            if (choice == 14) { stats->showVehiclesArrived(); break; }
+            {
+                int id = readInt("Vehicle ID: ", 0);
+                if (choice == 10) {
+                    if (stats->registerVehicle(id)) std::cout << "Vehicle registered.\n";
+                    else std::cout << "Failed: ID already exists or vehicle limit reached.\n";
+                } else if (choice == 13) {
+                    if (stats->markArrived(id)) std::cout << "Vehicle marked as arrived.\n";
+                    else std::cout << "Failed: vehicle not found or already arrived.\n";
+                } else {
+                    if (stats->removeVehicle(id)) std::cout << "Vehicle removed.\n";
+                    else std::cout << "Vehicle not found.\n";
+                }
+            }
+            break;
         default: std::cout << "Invalid choice.\n";
         }
     }
