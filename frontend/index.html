@@ -110,7 +110,7 @@
                 <h3>Road Connections</h3>
                 <div class="table-wrap">
                     <table>
-                        <thead><tr><th>From</th><th>To</th><th>Distance</th><th>Speed</th><th>Status</th></tr></thead>
+                        <thead><tr><th>Road ID</th><th>From</th><th>To</th><th>Distance</th><th>Speed</th><th>Status</th></tr></thead>
                         <tbody id="road-table"></tbody>
                     </table>
                 </div>
@@ -124,7 +124,7 @@
                 <article class="panel">
                     <h3>Add Location</h3>
                     <form id="location-form" class="form-stack">
-                        <label>Location ID<input id="location-id" type="number" min="0" max="99" required></label>
+                        <label>Location ID<input id="location-id" type="number" readonly required><small class="field-hint">Automatically generated from available IDs.</small></label>
                         <label>Location Name<input id="location-name" required placeholder="e.g. Hospital"></label>
                         <button class="primary-btn">Add Location</button>
                     </form>
@@ -161,7 +161,7 @@
                     <label>Destination<select id="route-end" required></select></label>
                     <button class="primary-btn">Find Shortest Route</button>
                 </form>
-                <div id="route-result" class="empty-state">Select a source and destination.</div>
+                <div id="route-result" class="empty-state">Select a source and destination to calculate distance and estimated travel time.</div>
                 <div id="route-map" class="city-map route-map"></div>
             </article>
         </section>
@@ -173,7 +173,7 @@
                 <article class="panel">
                     <h3>Add Vehicle</h3>
                     <form class="form-stack action-form" data-action="add_vehicle">
-                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <label>Vehicle ID<input name="id" type="number" readonly required><small class="field-hint">Automatically generated.</small></label>
                         <label>Vehicle Type<select name="type"><option>Car</option><option>Bus</option><option>Motorcycle</option><option>Ambulance</option></select></label>
                         <label>Current Location<select name="from" class="location-options" required></select></label>
                         <button class="primary-btn">Register Vehicle</button><pre class="action-output"></pre>
@@ -182,7 +182,7 @@
                 <article class="panel">
                     <h3>Assign Destination</h3>
                     <form class="form-stack action-form" data-action="assign_route">
-                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <label>Vehicle<select name="id" class="vehicle-options" required></select></label>
                         <label>Destination<select name="to" class="location-options" required></select></label>
                         <button class="primary-btn">Assign Route</button><pre class="action-output"></pre>
                     </form>
@@ -190,11 +190,11 @@
                 <article class="panel">
                     <h3>Vehicle Movement</h3>
                     <form class="form-stack action-form" data-action="move_vehicle">
-                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <label>Vehicle<select name="id" class="vehicle-options" required></select></label>
                         <button class="primary-btn">Move One Junction</button><pre class="action-output"></pre>
                     </form>
                     <form class="form-stack action-form" data-action="complete_traversal">
-                        <label>Vehicle ID<input name="id" type="number" required></label>
+                        <label>Vehicle<select name="id" class="vehicle-options" required></select></label>
                         <button class="primary-btn">Complete Road Traversal</button><pre class="action-output"></pre>
                     </form>
                 </article>
@@ -208,30 +208,31 @@
         <!-- SIGNALS -->
         <section class="view" id="signals-view">
             <div class="section-intro"><h2>Traffic Signals</h2><p>Manage signal states and emergency priority.</p></div>
+            <article class="panel signal-note"><strong>Signal status</strong><p>Signal commands are sent to the C++ backend. Live signal indicators can only be shown when the backend returns structured signal states.</p></article>
             <div class="content-grid">
                 <article class="panel">
                     <h3>Install Signal</h3>
                     <form class="form-stack action-form" data-action="install_signal">
-                        <label>Junction ID<input name="id" type="number" required></label>
+                        <label>Junction<select name="id" class="location-options" required></select></label>
                         <button class="primary-btn">Install Traffic Light</button><pre class="action-output"></pre>
                     </form>
                 </article>
                 <article class="panel">
                     <h3>Signal Control</h3>
                     <form class="form-stack action-form" data-action="signal_red">
-                        <label>Junction ID<input name="id" type="number" required></label><button class="primary-btn">Set RED</button><pre class="action-output"></pre>
+                        <label>Junction<select name="id" class="location-options" required></select></label><button class="primary-btn">Set RED</button><pre class="action-output"></pre>
                     </form>
                     <form class="form-stack action-form" data-action="signal_yellow">
-                        <label>Junction ID<input name="id" type="number" required></label><button class="primary-btn">Set YELLOW</button><pre class="action-output"></pre>
+                        <label>Junction<select name="id" class="location-options" required></select></label><button class="primary-btn">Set YELLOW</button><pre class="action-output"></pre>
                     </form>
                     <form class="form-stack action-form" data-action="signal_green">
-                        <label>Junction ID<input name="id" type="number" required></label><button class="primary-btn">Set GREEN</button><pre class="action-output"></pre>
+                        <label>Junction<select name="id" class="location-options" required></select></label><button class="primary-btn">Set GREEN</button><pre class="action-output"></pre>
                     </form>
                 </article>
                 <article class="panel">
                     <h3>Emergency Override</h3>
                     <form class="form-stack action-form" data-action="emergency">
-                        <label>Junction ID<input name="id" type="number" required></label>
+                        <label>Junction<select name="id" class="location-options" required></select></label>
                         <label>Vehicle Type<select name="type"><option>Ambulance</option><option>FireTruck</option><option>Police</option></select></label>
                         <button class="primary-btn">Activate Override</button><pre class="action-output"></pre>
                     </form>
@@ -250,8 +251,8 @@
                 <article class="panel">
                     <h3>Road Capacity</h3>
                     <form class="form-stack action-form" data-action="set_capacity">
-                        <label>Source ID<input name="from" type="number" required></label>
-                        <label>Destination ID<input name="to" type="number" required></label>
+                        <label>Source Location<select name="from" class="location-options" required></select></label>
+                        <label>Destination Location<select name="to" class="location-options" required></select></label>
                         <label>Capacity<input name="capacity" type="number" min="1" required></label>
                         <button class="primary-btn">Configure Capacity</button><pre class="action-output"></pre>
                     </form>
@@ -259,13 +260,13 @@
                 <article class="panel">
                     <h3>Vehicle Entry / Exit</h3>
                     <form class="form-stack action-form" data-action="vehicle_entry">
-                        <label>Source ID<input name="from" type="number" required></label>
-                        <label>Destination ID<input name="to" type="number" required></label>
+                        <label>Source Location<select name="from" class="location-options" required></select></label>
+                        <label>Destination Location<select name="to" class="location-options" required></select></label>
                         <button class="primary-btn">Record Entry</button><pre class="action-output"></pre>
                     </form>
                     <form class="form-stack action-form" data-action="vehicle_exit">
-                        <label>Source ID<input name="from" type="number" required></label>
-                        <label>Destination ID<input name="to" type="number" required></label>
+                        <label>Source Location<select name="from" class="location-options" required></select></label>
+                        <label>Destination Location<select name="to" class="location-options" required></select></label>
                         <button class="primary-btn">Record Exit</button><pre class="action-output"></pre>
                     </form>
                 </article>
@@ -278,8 +279,8 @@
                 <article class="panel">
                     <h3>Congestion-Aware Route</h3>
                     <form class="form-stack action-form" data-action="congestion_route">
-                        <label>Source ID<input name="from" type="number" required></label>
-                        <label>Destination ID<input name="to" type="number" required></label>
+                        <label>Source Location<select name="from" class="location-options" required></select></label>
+                        <label>Destination Location<select name="to" class="location-options" required></select></label>
                         <button class="primary-btn">Suggest Route</button><pre class="action-output"></pre>
                     </form>
                 </article>

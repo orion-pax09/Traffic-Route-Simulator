@@ -1,4 +1,3 @@
-
 const API = "/api";
 
 const state = {
@@ -6,7 +5,8 @@ const state = {
     roads: [],
     vehicles: [],
     selectedRoute: [],
-    vehiclePositions: {}
+    vehiclePositions: {},
+    signals: []
 };
 
 const $ = id => document.getElementById(id);
@@ -82,6 +82,72 @@ function locationOptions() {
     `).join("");
 }
 
+function nextAvailableId(items) {
+    const used = new Set(items.map(item => Number(item.id)).filter(Number.isFinite));
+    let id = 0;
+
+    while (used.has(id)) id++;
+
+    return id;
+}
+
+function refreshGeneratedIds() {
+    const locationId = $("location-id");
+
+    if (locationId && !locationId.dataset.userEditing) {
+        locationId.value = nextAvailableId(state.locations);
+    }
+
+    const addVehicleForm = document.querySelector('[data-action="add_vehicle"]');
+    const vehicleId = addVehicleForm?.querySelector('[name="id"]');
+
+    if (vehicleId) {
+        vehicleId.value = nextAvailableId(state.vehicles);
+    }
+}
+
+function refreshVehicleOptions() {
+    const options = state.vehicles.map(vehicle =>
+        `<option value="${escapeHTML(vehicle.id)}">Vehicle ${escapeHTML(vehicle.id)} — ${escapeHTML(vehicle.type || "Vehicle")}</option>`
+    ).join("");
+
+    document.querySelectorAll(".vehicle-options").forEach(element => {
+        const previous = element.value;
+
+        element.innerHTML = `<option value="">Select vehicle</option>${options}`;
+
+        if ([...element.options].some(option => option.value === previous)) {
+            element.value = previous;
+        }
+    });
+}
+
+function estimateRouteMinutes(path) {
+    let hours = 0;
+
+    for (let i = 0; i < path.length - 1; i++) {
+        const road = state.roads.find(item =>
+            Number(item.from) === Number(path[i]) &&
+            Number(item.to) === Number(path[i + 1])
+        ) || state.roads.find(item =>
+            item.bidirectional &&
+            Number(item.from) === Number(path[i + 1]) &&
+            Number(item.to) === Number(path[i])
+        );
+
+        if (!road) continue;
+
+        const distance = Number(road.distance);
+        const speed = Number(road.speed);
+
+        if (distance > 0 && speed > 0) {
+            hours += distance / speed;
+        }
+    }
+
+    return hours * 60;
+}
+
 // ======================================
 // CONNECTION STATUS
 // ======================================
@@ -142,8 +208,9 @@ function renderNetwork() {
         `<tr><td colspan="2">No locations available.</td></tr>`;
 
     $("road-table").innerHTML =
-        state.roads.map(road => `
+        state.roads.map((road, index) => `
             <tr>
+                <td>R${index + 1}</td>
                 <td>${escapeHTML(locationName(road.from))}</td>
                 <td>${escapeHTML(locationName(road.to))}</td>
                 <td>${road.distance} km</td>
@@ -151,7 +218,7 @@ function renderNetwork() {
                 <td>${road.open ? "Open" : "Closed"}</td>
             </tr>
         `).join("") ||
-        `<tr><td colspan="5">No roads available.</td></tr>`;
+        `<tr><td colspan="6">No roads available.</td></tr>`;
 
     const options = locationOptions();
 
@@ -162,6 +229,7 @@ function renderNetwork() {
         "route-end"
     ].forEach(id => {
         const element = $(id);
+
         if (!element) return;
 
         const previous = element.value;
@@ -180,6 +248,8 @@ function renderNetwork() {
 
         if (previous) element.value = previous;
     });
+
+    refreshGeneratedIds();
 
     $("map-status").textContent =
         `${state.locations.length} locations and ${state.roads.length} directed roads loaded.`;
@@ -276,7 +346,7 @@ function renderMapInto(container) {
         }
     }
 
-    // Road connections
+    // Road connections and distance labels
     state.roads.forEach(road => {
         const a = positions[road.from];
         const b = positions[road.to];
@@ -291,6 +361,9 @@ function renderMapInto(container) {
             road.open ? "" : "road-closed"
         ].join(" ");
 
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+
         roads += `
             <line x1="${a.x}" y1="${a.y}"
                 x2="${b.x}" y2="${b.y}"
@@ -299,6 +372,14 @@ function renderMapInto(container) {
             <line x1="${a.x}" y1="${a.y}"
                 x2="${b.x}" y2="${b.y}"
                 class="${className}"/>
+
+            <g class="road-distance-label">
+                <rect x="${midX - 23}" y="${midY - 10}"
+                    width="46" height="20" rx="7"/>
+                <text x="${midX}" y="${midY + 4}">
+                    ${escapeHTML(road.distance)} km
+                </text>
+            </g>
         `;
     });
 
@@ -327,7 +408,7 @@ function renderMapInto(container) {
         `;
     });
 
-    // Vehicle markers at their current junction.
+    // Vehicle markers
     state.vehicles.forEach(vehicle => {
         const p = positions[vehicle.location];
 
@@ -339,6 +420,7 @@ function renderMapInto(container) {
             <g>
                 <circle cx="${p.x + 20}" cy="${p.y - 20}"
                     r="8" fill="${color}" class="vehicle-marker"/>
+
                 <text x="${p.x + 20}" y="${p.y - 33}"
                     class="vehicle-label">
                     V${vehicle.id}
@@ -393,6 +475,8 @@ async function loadVehicles() {
             `).join("") ||
             `<tr><td colspan="4">No web-registered vehicles.</td></tr>`;
 
+        refreshVehicleOptions();
+        refreshGeneratedIds();
         renderMap();
 
     } catch (error) {
@@ -434,8 +518,12 @@ $("location-form").addEventListener("submit", async event => {
     event.preventDefault();
 
     try {
+        const generatedId = nextAvailableId(state.locations);
+
+        $("location-id").value = generatedId;
+
         await api("location", {
-            id: $("location-id").value,
+            id: generatedId,
             name: $("location-name").value.trim()
         });
 
@@ -496,22 +584,50 @@ $("route-form").addEventListener("submit", async event => {
 
         renderMap();
 
+        const estimatedMinutes = estimateRouteMinutes(data.path || []);
+
+        const timeText = estimatedMinutes > 0
+            ? (estimatedMinutes >= 60
+                ? `${Math.floor(estimatedMinutes / 60)} hr ${Math.round(estimatedMinutes % 60)} min`
+                : `${Math.max(1, Math.round(estimatedMinutes))} min`)
+            : "Unavailable (road speed data missing)";
+
         $("route-result").innerHTML = `
             <strong>Shortest route found</strong>
+
             <p>
-                ${data.path.map(id =>
+                ${(data.path || []).map(id =>
                     escapeHTML(locationName(id))
                 ).join(" → ")}
             </p>
-            <p>Total distance: ${data.distance} km</p>
+
+            <div class="route-metrics">
+                <span>
+                    <small>Total distance</small>
+                    <strong>${escapeHTML(data.distance)} km</strong>
+                </span>
+
+                <span>
+                    <small>Estimated travel time</small>
+                    <strong>${escapeHTML(timeText)}</strong>
+                </span>
+            </div>
+
+            <small class="field-hint">
+                Estimate uses each road's distance and speed limit;
+                traffic delays are not included.
+            </small>
         `;
 
         toast("Route highlighted on map.");
 
     } catch (error) {
         state.selectedRoute = [];
+
         renderMap();
+
         $("route-result").textContent = error.message;
+
         toast(error.message);
     }
 });
@@ -536,6 +652,16 @@ document.addEventListener("submit", async event => {
         const fields = Object.fromEntries(
             new FormData(form).entries()
         );
+
+        if (form.dataset.action === "add_vehicle") {
+            fields.id = nextAvailableId(state.vehicles);
+
+            const idInput = form.querySelector('[name="id"]');
+
+            if (idInput) {
+                idInput.value = fields.id;
+            }
+        }
 
         const data = await api("action", {
             action: form.dataset.action,
@@ -565,6 +691,7 @@ document.addEventListener("submit", async event => {
 $("refresh-map").addEventListener("click", async () => {
     await loadNetwork();
     await loadVehicles();
+
     toast("Map refreshed.");
 });
 
