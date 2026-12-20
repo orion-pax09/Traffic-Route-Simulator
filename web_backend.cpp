@@ -408,6 +408,15 @@ int main() {
 
             network.AddRoad(from, to, distance, speed, bidirectional);
 
+            // New roads need a capacity record before vehicle movement can begin.
+            // Start with 10 vehicles; users can adjust this in Congestion Management.
+            if (congestion.getDensity(from, to) < 0) {
+                congestion.setCapacity(from, to, 10);
+            }
+            if (bidirectional && congestion.getDensity(to, from) < 0) {
+                congestion.setCapacity(to, from, 10);
+            }
+
             response.set_content(
                 responseJSON(true, "Road added."),
                 "application/json"
