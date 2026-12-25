@@ -6,7 +6,7 @@ Developed as a collaborative university project, combining Data Structures and A
 
 ## 📸 Project Preview
 
-![Traffic Route Simulator Dashboard](docs/screenshots/dashboard.png)
+![Traffic Route Simulator Dashboard](docs/screenshots/Picture1.png)
 
 *Interactive dashboard displaying junctions, roads, vehicles, and routes.*
 
