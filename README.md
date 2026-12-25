@@ -44,6 +44,18 @@ Demonstrates vehicle registration, route assignment, and junction movement contr
 
 ![Vehicle Management](docs/screenshot/vehicle.png)
 
+### 4. More Available Operations
+
+The simulator provides several additional operations for managing the road network and exploring its functionality.
+
+![More Available Operations](docs/screenshot/option1.png)
+
+### 5. Explore Additional Features
+
+Explore more available options, including vehicle management, traffic signals, congestion management, and simulation reports.
+
+![Explore Additional Features](docs/screenshot/option2.png)
+
 ## ✨ Features
 
 ### 🛣️ Network Management
