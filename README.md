@@ -4,11 +4,45 @@ An interactive traffic and road network management system built using **C++ and 
 
 Developed as a collaborative university project, combining Data Structures and Algorithms with a graphical user interface.
 
-## 📸 Project Preview
+🔗 **GitHub Repository:** [Traffic Route Simulator](https://github.com/orion-pax09/Traffic-Route-Simulator)
 
-![Traffic Route Simulator Dashboard](docs/screenshots/Picture1.png)
+## 📸 Project Screenshots
 
-*Interactive dashboard displaying junctions, roads, vehicles, and routes.*
+### 1. Add Road
+
+Demonstrates connecting two junctions by creating a road with distance and speed-limit information.
+
+![Add Road](<docs/screenshot/add road.png>)
+
+### 2. Add Location
+
+Demonstrates adding a new junction to the traffic network.
+
+![Add Location](docs/screenshot/addlocation.png)
+
+### 3. Dijkstra's Shortest Path
+
+Shows the shortest route between junctions using Dijkstra's algorithm, with the selected route highlighted.
+
+![Dijkstra Shortest Path](docs/screenshot/dijkstra.png)
+
+### 4. Network Operations
+
+Shows the available network management operations in the dashboard.
+
+![Network Operations](docs/screenshot/option1.png)
+
+### 5. Traffic Management Operations
+
+Displays additional operations available in the traffic simulator.
+
+![Traffic Management](docs/screenshot/option2.png)
+
+### 6. Vehicle Management
+
+Demonstrates vehicle registration, route assignment, and junction movement controls.
+
+![Vehicle Management](docs/screenshot/vehicle.png)
 
 ## ✨ Features
 
@@ -87,7 +121,7 @@ The project applies the following concepts:
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/orion-pax09/Traffic-Route-Simulator.git
 ```
 
 ### 2. Open the Project
@@ -129,13 +163,11 @@ This project was developed collaboratively.
 - **Muhammad Hamza Khan** – C++ backend, data structures and algorithms, and route-finding functionality.
 - **Samir Husayn** – Web dashboard, GUI and backend contributions.
 
-*Update the contribution descriptions to accurately reflect each person's work.*
-
 ## 🚀 Project Status
 
-<badge color="success">Available on GitHub</badge> <badge color="secondary">Local execution</badge>
-
-The project currently runs locally through a web server at `localhost:8080`. It has not yet been deployed publicly.
+- Available on GitHub.
+- Runs locally through a web server at `localhost:8080`.
+- Not yet deployed publicly.
 
 ---
 
